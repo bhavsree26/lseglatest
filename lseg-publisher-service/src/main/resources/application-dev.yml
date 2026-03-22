@@ -1,0 +1,47 @@
+# Local / developer workstation: Docker Compose services on localhost by default.
+spring:
+  sql:
+    init:
+      mode: always
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lseg_publisher
+    username: lseg
+    password: lseg
+    hikari:
+      maximum-pool-size: 16
+      minimum-idle: 4
+      auto-commit: true
+      pool-name: lseg-publisher-pool
+
+solace:
+  jms:
+    enabled: true
+    host: tcp://localhost:55555
+    msgVpn: default
+    clientUsername: default
+    clientPassword: default
+    queue: basket/prices/v1
+    listener:
+      concurrency: "4-16"
+
+lseg:
+  ema:
+    mode: http-proxy
+    outbound-publish-enabled: ${LSEG_EMA_OUTBOUND_PUBLISH_ENABLED:false}
+    http:
+      base-url: http://localhost:18089
+    # Optional controlled LSEG testing (profile is not prod): only these baskets call EMA when enabled.
+    # non-prod-publish:
+    #   restrict-to-allowlist: true
+    #   allowed-baskets:
+    #     - DRY-RUN-BASKET-1
+    #     - DRY-RUN-BASKET-2
+  price-threshold:
+    enabled: false
+    max-relative-change-percent: 1.0
+    on-breach: BLOCK
+    basis: LAST
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200

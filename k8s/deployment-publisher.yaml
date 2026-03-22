@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lseg-publisher
+  namespace: lseg-publisher
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lseg-publisher
+  template:
+    metadata:
+      labels:
+        app: lseg-publisher
+    spec:
+      containers:
+        - name: publisher
+          image: your-registry/lseg-publisher-service:1.0.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: publisher-config
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: uat,k8s
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: publisher-secrets
+                  key: jdbc-url
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: publisher-secrets
+                  key: jdbc-user
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: publisher-secrets
+                  key: jdbc-password
+            - name: SOLACE_JMS_HOST
+              value: tcp://solace.messaging.svc.cluster.local:55555
+            - name: SOLACE_JMS_MSG_VPN
+              valueFrom:
+                secretKeyRef:
+                  name: publisher-secrets
+                  key: solace-msg-vpn
+            - name: SOLACE_JMS_CLIENT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: publisher-secrets
+                  key: solace-user
+            - name: SOLACE_JMS_CLIENT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: publisher-secrets
+                  key: solace-pass
+            - name: LSEG_EMA_HTTP_BASE_URL
+              value: http://ema-adapter.platform.svc.cluster.local:8080
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+          resources:
+            requests:
+              cpu: "500m"
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lseg-publisher
+  namespace: lseg-publisher
+spec:
+  selector:
+    app: lseg-publisher
+  ports:
+    - port: 8080
+      targetPort: 8080

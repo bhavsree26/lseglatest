@@ -1,0 +1,41 @@
+# Non-production shared environment: bind services via environment variables (Kubernetes, VM, etc.).
+spring:
+  sql:
+    init:
+      mode: always
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${SPRING_DATASOURCE_POOL_MAX:24}
+      minimum-idle: ${SPRING_DATASOURCE_POOL_MIN:4}
+      auto-commit: true
+      pool-name: lseg-publisher-pool-uat
+
+solace:
+  jms:
+    enabled: true
+    host: ${SOLACE_JMS_HOST}
+    msgVpn: ${SOLACE_JMS_MSG_VPN:default}
+    clientUsername: ${SOLACE_JMS_CLIENT_USERNAME}
+    clientPassword: ${SOLACE_JMS_CLIENT_PASSWORD}
+    queue: ${SOLACE_JMS_QUEUE:basket/prices/v1}
+    listener:
+      concurrency: ${SOLACE_JMS_LISTENER_CONCURRENCY:4-16}
+
+lseg:
+  ema:
+    mode: ${LSEG_EMA_MODE:http-proxy}
+    outbound-publish-enabled: ${LSEG_EMA_OUTBOUND_PUBLISH_ENABLED:false}
+    http:
+      base-url: ${LSEG_EMA_HTTP_BASE_URL}
+  price-threshold:
+    enabled: ${LSEG_PRICE_THRESHOLD_ENABLED:false}
+    max-relative-change-percent: ${LSEG_PRICE_THRESHOLD_MAX_PERCENT:1.0}
+    on-breach: ${LSEG_PRICE_THRESHOLD_ON_BREACH:BLOCK}
+    basis: ${LSEG_PRICE_THRESHOLD_BASIS:LAST}
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:3000}

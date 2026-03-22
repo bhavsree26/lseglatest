@@ -1,0 +1,91 @@
+<div class="page">
+  <header>
+    <h1>LSEG publisher</h1>
+    <p class="muted">Workflow status from shared DB · prices from in-memory cache</p>
+  </header>
+
+  @if (error) {
+    <div class="banner error">{{ error }}</div>
+  }
+
+  <section>
+    <div class="section-head">
+      <h2>Workflow status</h2>
+      <button type="button" (click)="refreshWorkflow()" [disabled]="loading">Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Basket</th>
+            <th>Phase</th>
+            <th>Detail</th>
+            <th>Last success</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of workflow; track w.basketName) {
+            <tr>
+              <td>{{ w.basketName }}</td>
+              <td><span class="pill" [ngClass]="phaseClass(w.phase)">{{ w.phase }}</span></td>
+              <td>{{ w.detail ?? '—' }}</td>
+              <td>{{ w.lastSuccessAt ?? '—' }}</td>
+              <td>{{ w.updatedAt ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="muted">No rows yet — publish a price or connect Solace.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Manual publish (same lane as Solace)</h2>
+    <form class="grid" (ngSubmit)="publishManual()">
+      <label>Basket <input name="basketName" [(ngModel)]="draft.basketName" /></label>
+      <label>Bid <input type="number" name="bid" [(ngModel)]="draft.bidPrice" /></label>
+      <label>Ask <input type="number" name="ask" [(ngModel)]="draft.askPrice" /></label>
+      <label>Last <input type="number" name="last" [(ngModel)]="draft.lastPrice" /></label>
+      <label>CCY <input name="ccy" [(ngModel)]="draft.currency" /></label>
+      <button type="submit">Enqueue publish</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Latest prices (cache)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Basket</th>
+            <th>Bid</th>
+            <th>Ask</th>
+            <th>Last</th>
+            <th>CCY</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of prices; track p.basketName) {
+            <tr>
+              <td>{{ p.basketName }}</td>
+              <td>{{ p.bidPrice }}</td>
+              <td>{{ p.askPrice }}</td>
+              <td>{{ p.lastPrice }}</td>
+              <td>{{ p.currency }}</td>
+              <td>{{ p.publishTime }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="muted">Waiting for messages…</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

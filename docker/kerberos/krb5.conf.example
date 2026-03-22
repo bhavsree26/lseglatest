@@ -1,0 +1,13 @@
+[libdefaults]
+  default_realm = YOUR.REALM.COM
+  dns_lookup_realm = false
+  dns_lookup_kdc = false
+
+[realms]
+  YOUR.REALM.COM = {
+    kdc = kdc.your.realm.com:88
+    admin_server = kdc.your.realm.com:749
+  }
+
+[domain_realm]
+  .your.realm.com = YOUR.REALM.COM

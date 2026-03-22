@@ -1,0 +1,23 @@
+# Run API on the host while Postgres + WireMock EMA run in Docker (see scripts/local-test.*).
+# Start: ./mvnw spring-boot:run "-Dspring-boot.run.profiles=local-docker"  (PowerShell: quote -D…; use .\mvnw.cmd)
+# Optional auth: add ,solace-basic or ,solace-kerberos (see README).
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lseg_publisher
+    username: lseg
+    password: lseg
+
+lseg:
+  ema:
+    mode: http-proxy
+    http:
+      base-url: http://localhost:18089
+
+solace:
+  jms:
+    enabled: true
+    host: tcp://localhost:55555
+    msgVpn: default
+    clientUsername: ${SOLACE_JMS_CLIENT_USERNAME:default}
+    clientPassword: ${SOLACE_JMS_CLIENT_PASSWORD:default}
+    queue: ${SOLACE_JMS_QUEUE:basket/prices/v1}

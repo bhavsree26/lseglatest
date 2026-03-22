@@ -1,0 +1,10 @@
+**/target/
+**/.idea/
+**/.vscode/
+*.iml
+**/node_modules/
+**/dist/
+**/.angular/
+*.log
+k8s/secret-publisher.yaml
+.DS_Store

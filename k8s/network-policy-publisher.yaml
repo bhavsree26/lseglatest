@@ -1,0 +1,20 @@
+# Example: restrict ingress to mesh / ingress controller only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lseg-publisher-ingress-only
+  namespace: lseg-publisher
+spec:
+  podSelector:
+    matchLabels:
+      app: lseg-publisher
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - port: 8080
+          protocol: TCP

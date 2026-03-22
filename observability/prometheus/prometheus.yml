@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: lseg-publisher
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - host.docker.internal:8080
+        labels:
+          env: local
+    # In Docker Desktop use host.docker.internal; on Linux replace with publisher:8080 when scraping in same compose network.

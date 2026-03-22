@@ -1,0 +1,98 @@
+# Local full stack: Postgres, Solace, EMA WireMock proxy, observability, optional app images.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: lseg_publisher
+      POSTGRES_USER: lseg
+      POSTGRES_PASSWORD: lseg
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lseg -d lseg_publisher"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  solace:
+    image: solace/solace-pubsub-standard:latest
+    hostname: solace
+    ports:
+      - "55555:55555"
+      - "8088:8080"
+    environment:
+      username_admin_password: admin
+      username_admin_globalaccesslevel: admin
+    shm_size: "2g"
+    deploy:
+      resources:
+        limits:
+          memory: 4g
+
+  ema-proxy:
+    image: wiremock/wiremock:3.10.0
+    ports:
+      - "18089:8080"
+    volumes:
+      - ./docker/wiremock:/home/wiremock
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus-docker.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_THEME: dark
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  # Build: docker compose build publisher
+  publisher:
+    build:
+      context: ./lseg-publisher-service
+      dockerfile: ../docker/Dockerfile.publisher
+    profiles: ["app"]
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: uat
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lseg_publisher
+      SPRING_DATASOURCE_USERNAME: lseg
+      SPRING_DATASOURCE_PASSWORD: lseg
+      SOLACE_JMS_HOST: tcp://solace:55555
+      SOLACE_JMS_MSG_VPN: default
+      SOLACE_JMS_CLIENT_USERNAME: default
+      SOLACE_JMS_CLIENT_PASSWORD: default
+      LSEG_EMA_HTTP_BASE_URL: http://ema-proxy:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ema-proxy:
+        condition: service_started
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ui
+    profiles: ["app"]
+    ports:
+      - "4200:80"
+    depends_on:
+      - publisher
+
+volumes:
+  pgdata:
+  grafana-data:

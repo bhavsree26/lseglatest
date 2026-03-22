@@ -1,0 +1,13 @@
+# Kerberos (GSS) client login to Solace broker. Requires valid Kerberos ticket / JAAS + krb5.
+# Activate with: --spring.profiles.active=...,solace-kerberos
+#
+# JVM example (paths per your OS):
+#   -Djava.security.krb5.conf=C:/path/krb5.conf
+#   -Djava.security.auth.login.config=C:/path/jaas.conf
+# See docker/kerberos/*.example and Solace JMS "Authentication Scheme" docs.
+solace:
+  jms:
+    clientUsername: ${SOLACE_JMS_CLIENT_USERNAME}
+    clientPassword: ${SOLACE_JMS_CLIENT_PASSWORD:}
+    api-properties:
+      Solace_JMS_Authentication_Scheme: AUTHENTICATION_SCHEME_GSS_KRB

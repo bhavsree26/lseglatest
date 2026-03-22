@@ -1,0 +1,33 @@
+# H2 + no Solace for laptop dev without Docker
+spring:
+  autoconfigure:
+    exclude:
+      - com.solace.spring.boot.autoconfigure.SolaceJmsAutoConfiguration
+  datasource:
+    url: jdbc:h2:mem:lseg;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+solace:
+  jms:
+    enabled: false
+
+lseg:
+  persistence:
+    workflow-status-write-enabled: false
+  workflow:
+    status:
+      read-mode: cache
+  ema:
+    mode: native-stub
+    # Only baskets whose name ends with "test" reach LSEG/EMA; others are skipped (workflow may show publish failed).
+    non-prod-publish:
+      restrict-to-allowlist: true
+      allowed-basket-name-suffix: test
+  # Example: guardrail vs last successful publish (use quoted -D in PowerShell for profile overrides)
+  # price-threshold:
+  #   enabled: true
+  #   max-relative-change-percent: 1.0
+  #   on-breach: BLOCK
+  #   basis: LAST

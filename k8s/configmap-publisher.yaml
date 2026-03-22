@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: publisher-config
+  namespace: lseg-publisher
+data:
+  SOLACE_JMS_QUEUE: "basket/prices/v1"
+  LSEG_EMA_MODE: "http-proxy"

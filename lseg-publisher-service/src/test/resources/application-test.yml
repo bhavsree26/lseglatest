@@ -1,0 +1,17 @@
+spring:
+  autoconfigure:
+    exclude:
+      - com.solace.spring.boot.autoconfigure.SolaceJmsAutoConfiguration
+  sql:
+    init:
+      mode: always
+
+solace:
+  jms:
+    enabled: false
+
+lseg:
+  ema:
+    mode: http-proxy
+    http:
+      base-url: http://localhost:19999

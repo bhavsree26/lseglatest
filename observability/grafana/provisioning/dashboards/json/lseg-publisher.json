@@ -1,0 +1,65 @@
+{
+  "uid": "lseg-publisher",
+  "title": "LSEG Publisher — throughput",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Solace messages received (rate)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "rate(solace_basket_messages_received_total[1m])",
+          "legendFormat": "received/s"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "LSEG publish success / failure (rate)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "rate(lseg_publish_success_total[1m])",
+          "legendFormat": "success/s"
+        },
+        {
+          "expr": "rate(lseg_publish_failure_total[1m])",
+          "legendFormat": "failure/s"
+        }
+      ]
+    },
+    {
+      "type": "gauge",
+      "title": "Basket backlog (total queued)",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "basket_queue_backlog_total" }]
+    },
+    {
+      "type": "gauge",
+      "title": "Active basket lanes",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "basket_lanes_active" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Publish latency (p95)",
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(lseg_publish_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p95"
+        }
+      ]
+    }
+  ],
+  "templating": { "list": [] }
+}

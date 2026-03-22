@@ -1,0 +1,12 @@
+// Example JAAS for Solace JMS Kerberos (adjust module/principal to match your KDC and keytab).
+// Reference from java.security.auth.login.config
+
+SolaceJmsClient {
+  com.sun.security.auth.module.Krb5LoginModule required
+    useKeyTab=true
+    keyTab="C:/path/to/client.keytab"
+    principal="your-client@REALM"
+    storeKey=true
+    useTicketCache=true
+    doNotPrompt=true;
+};

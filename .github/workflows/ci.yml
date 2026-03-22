@@ -1,0 +1,55 @@
+# Single pipeline: API unit + integration (Docker/Testcontainers), Angular build + Karma, Compose validation.
+# Solace *IT classes stay skipped unless RUN_SOLACE_IT=true (not set here).
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: lseg-publisher-service/pom.xml
+
+      - name: API — Maven test + verify
+        working-directory: lseg-publisher-service
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test verify
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: lseg-publisher-ui/package-lock.json
+
+      - name: Install Chrome (Karma / headless)
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: UI — npm ci, build, test (headless)
+        working-directory: lseg-publisher-ui
+        run: |
+          npm ci
+          npm run build
+          npm run test:ci
+
+      - name: Validate Docker Compose files
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.sqlserver.yml config --quiet

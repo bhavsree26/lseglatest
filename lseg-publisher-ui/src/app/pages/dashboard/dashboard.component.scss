@@ -1,0 +1,135 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font-family: system-ui, sans-serif;
+  color: #e8eaed;
+  background: #0f1115;
+  min-height: 100vh;
+}
+
+header h1 {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: #9aa0a6;
+  font-size: 0.9rem;
+}
+
+.banner.error {
+  background: #3b1c1c;
+  border: 1px solid #8b3a3a;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+section {
+  margin-bottom: 2rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid #2a2f3a;
+  border-radius: 8px;
+  margin-top: 0.75rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #2a2f3a;
+}
+
+th {
+  background: #161a22;
+  font-weight: 500;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: #2a2f3a;
+}
+
+.pill.ok {
+  background: #143d29;
+  color: #7dffb3;
+}
+
+.pill.fail {
+  background: #3b1c1c;
+  color: #ff9b9b;
+}
+
+.pill.busy {
+  background: #2a2514;
+  color: #ffd479;
+}
+
+.pill.threshold {
+  background: #3d2a14;
+  color: #ffc266;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #9aa0a6;
+}
+
+input {
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #2a2f3a;
+  background: #161a22;
+  color: #e8eaed;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  background: #3b5bdb;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

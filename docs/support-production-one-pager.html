@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LSEG Publisher — Production support (one pager)</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #444;
+      --border: #ccc;
+      --bg: #fafafa;
+      --accent: #0b5fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      line-height: 1.45;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2rem;
+      background: #fff;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 0.25rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 0.35rem;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-size: 1rem;
+      margin: 1.15rem 0 0.4rem;
+      color: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--bg); }
+    code, .mono {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.86em;
+    }
+    ul { margin: 0.35rem 0 0.5rem 1.1rem; padding: 0; }
+    li { margin: 0.2rem 0; }
+    .note {
+      background: var(--bg);
+      border-left: 4px solid var(--accent);
+      padding: 0.5rem 0.75rem;
+      margin: 0.6rem 0;
+      font-size: 0.9rem;
+    }
+    .fill { margin-top: 0.75rem; }
+    .fill label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.15rem; }
+    .fill .line {
+      border-bottom: 1px solid var(--border);
+      min-height: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.5rem;
+    }
+    @media print {
+      body { padding: 0.5rem; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: var(--muted); }
+    }
+  </style>
+</head>
+<body>
+
+<h1>LSEG Publisher — production support (one pager)</h1>
+<p class="meta">Reference service: <strong>lseg-publisher-service</strong> (Spring Boot API) + optional Angular UI. Fill blanks below for your environment.</p>
+
+<h2>1. Ownership &amp; links (fill in)</h2>
+<div class="fill">
+  <label>Primary on-call / Slack / ticket queue</label>
+  <div class="line"></div>
+  <label>Runbook wiki / Confluence</label>
+  <div class="line"></div>
+  <label>API base URL (prod)</label>
+  <div class="line"></div>
+  <label>UI URL (if deployed)</label>
+  <div class="line"></div>
+  <label>Grafana / dashboards</label>
+  <div class="line"></div>
+</div>
+
+<h2>2. Health &amp; readiness (API)</h2>
+<p class="mono">Replace <code>{BASE}</code> with your API origin (e.g. <code>https://publisher.example.com</code>).</p>
+<table>
+  <thead>
+    <tr><th>Check</th><th>URL</th><th>Expect</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Liveness</td>
+      <td><code>{BASE}/actuator/health/liveness</code></td>
+      <td>HTTP 200, status UP</td>
+    </tr>
+    <tr>
+      <td>Readiness</td>
+      <td><code>{BASE}/actuator/health/readiness</code></td>
+      <td>HTTP 200 when dependencies OK</td>
+    </tr>
+    <tr>
+      <td>Health (summary)</td>
+      <td><code>{BASE}/actuator/health</code></td>
+      <td>Use if liveness/readiness not exposed separately</td>
+    </tr>
+    <tr>
+      <td>Metrics (Prometheus)</td>
+      <td><code>{BASE}/actuator/prometheus</code></td>
+      <td>Scrape from observability stack; auth per your platform</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Quick API checks</h2>
+<table>
+  <thead>
+    <tr><th>Purpose</th><th>Method &amp; path</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Latest cached prices</td>
+      <td><code>GET /api/v1/prices</code></td>
+      <td>In-memory snapshot of last seen baskets</td>
+    </tr>
+    <tr>
+      <td>Workflow rows</td>
+      <td><code>GET /api/v1/workflow-status</code></td>
+      <td>Phases: IDLE, PUBLISHING_TO_LSEG, PUBLISH_OK, PUBLISH_FAILED, PRICE_THRESHOLD_BREACHED</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4. Production configuration (must be set)</h2>
+<p style="font-size:0.9rem;margin:0 0 0.35rem">Profile <code>prod</code> requires explicit bindings (no safe defaults for secrets).</p>
+<table>
+  <thead>
+    <tr><th>Area</th><th>Typical env vars / keys</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>JDBC</td>
+      <td><code>SPRING_DATASOURCE_URL</code>, <code>SPRING_DATASOURCE_USERNAME</code>, <code>SPRING_DATASOURCE_PASSWORD</code></td>
+    </tr>
+    <tr>
+      <td>Solace JMS</td>
+      <td><code>SOLACE_JMS_HOST</code>, <code>SOLACE_JMS_MSG_VPN</code>, <code>SOLACE_JMS_CLIENT_USERNAME</code>, <code>SOLACE_JMS_CLIENT_PASSWORD</code>, optional <code>SOLACE_JMS_QUEUE</code></td>
+    </tr>
+    <tr>
+      <td>EMA HTTP adapter</td>
+      <td><code>LSEG_EMA_HTTP_BASE_URL</code>, <code>LSEG_EMA_MODE=http-proxy</code> (default), <code>LSEG_EMA_OUTBOUND_PUBLISH_ENABLED</code> (often <code>true</code> in prod; <code>false</code> = kill-switch)</td>
+    </tr>
+    <tr>
+      <td>UI CORS</td>
+      <td><code>APP_CORS_ALLOWED_ORIGINS</code> (required in prod)</td>
+    </tr>
+    <tr>
+      <td>Optional guardrail</td>
+      <td><code>LSEG_PRICE_THRESHOLD_*</code> — when enabled, extreme moves can block publish and set workflow to PRICE_THRESHOLD_BREACHED</td>
+    </tr>
+  </tbody>
+</table>
+<div class="note">
+  <strong>Prod vs non-prod:</strong> Non-prod allowlist / suffix filters for LSEG publish are <strong>ignored</strong> when Spring profile includes <code>prod</code>. Solace consumption is unchanged by those filters in any case.
+</div>
+
+<h2>5. Metrics to watch (Prometheus names)</h2>
+<ul>
+  <li><code>solace.basket.messages.received</code> — ingress from Solace</li>
+  <li>Publish success/failure counters and timers (LSEG / EMA path — see scrape output for exact names)</li>
+  <li><code>lseg.publish.non_prod_allowlist_skip</code> — should be irrelevant in <code>prod</code></li>
+  <li><code>lseg.publish.price_threshold_breach</code> — if price threshold enabled</li>
+  <li><code>basket.lanes.active</code>, <code>basket.queue.backlog.total</code> — dispatcher pressure</li>
+</ul>
+
+<h2>6. Common symptoms → checks</h2>
+<table>
+  <thead>
+    <tr><th>Symptom</th><th>Check first</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No prices updating / empty UI</td>
+      <td>Solace broker &amp; VPN; queue/topic name matches <code>SOLACE_JMS_QUEUE</code>; consumer credentials; listener errors in logs</td>
+    </tr>
+    <tr>
+      <td>Workflow stuck FAILED / no LSEG publish</td>
+      <td><code>LSEG_EMA_OUTBOUND_PUBLISH_ENABLED</code>; EMA base URL reachability; HTTP 4xx/5xx in logs; price threshold breach in detail field</td>
+    </tr>
+    <tr>
+      <td>Readiness not UP</td>
+      <td>Database connectivity; dependent health indicators; recent deploy or credential rotation</td>
+    </tr>
+    <tr>
+      <td>High backlog / slow drain</td>
+      <td>Pool sizes, EMA latency, thread starvation; scale replicas (see HPA) or tune concurrency</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>7. Logs</h2>
+<ul>
+  <li>Logger <code>com.lseg.publisher</code> — default INFO in prod (root often WARN).</li>
+  <li>Look for <code>LSEG publish failed</code>, JMS/Solace stack traces, HTTP client errors to EMA adapter.</li>
+  <li>Kubernetes: <code>kubectl logs -f deployment/&lt;publisher&gt; -n &lt;ns&gt;</code> (adjust to your manifest names).</li>
+</ul>
+
+<h2>8. Safe operational toggles</h2>
+<ul>
+  <li><strong>Stop outbound LSEG only:</strong> set <code>LSEG_EMA_OUTBOUND_PUBLISH_ENABLED=false</code> and roll restart (ingest continues; publishes skipped).</li>
+  <li><strong>Price threshold:</strong> tune or disable via <code>LSEG_PRICE_THRESHOLD_ENABLED</code> / percent / <code>ON_BREACH</code> per runbook.</li>
+</ul>
+
+<h2>9. Escalation</h2>
+<div class="fill">
+  <label>L2 / platform (K8s, network, secrets)</label>
+  <div class="line"></div>
+  <label>LSEG / Refinitiv / EMA adapter team</label>
+  <div class="line"></div>
+  <label>Solace operations</label>
+  <div class="line"></div>
+</div>
+
+<footer>
+  Generated for the LSEG Publisher reference repo. Technical detail: <span class="mono">README.md</span>, <span class="mono">docs/ARCHITECTURE.md</span>. Print this page or save as PDF for the support folder.
+</footer>
+
+</body>
+</html>

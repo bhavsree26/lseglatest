@@ -1,0 +1,9 @@
+# Username + password authentication (Solace default / AUTHENTICATION_SCHEME_BASIC).
+# Activate with: --spring.profiles.active=...,solace-basic
+# Prefer secrets via env: SOLACE_JMS_CLIENT_USERNAME, SOLACE_JMS_CLIENT_PASSWORD
+solace:
+  jms:
+    clientUsername: ${SOLACE_JMS_CLIENT_USERNAME:default}
+    clientPassword: ${SOLACE_JMS_CLIENT_PASSWORD:default}
+    api-properties:
+      Solace_JMS_Authentication_Scheme: AUTHENTICATION_SCHEME_BASIC

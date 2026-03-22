@@ -1,0 +1,80 @@
+# Shared settings for all environments. Environment-specific values live in:
+# application-dev.yml, application-uat.yml, application-prod.yml (activated via spring.profiles.active).
+spring:
+  application:
+    name: lseg-publisher-service
+  profiles:
+    # No SPRING_PROFILES_ACTIVE: in-memory H2 + no Solace (see application-local.yml). Use `dev` when Postgres + Solace run on localhost (e.g. docker compose).
+    default: local
+    group:
+      # Backward compatibility: existing compose/k8s snippets that use profile "docker" get UAT-style env-driven config.
+      docker:
+        - uat
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8080
+
+lseg:
+  ema:
+    # http-proxy | native-stub | ema-ni-provider (Refinitiv EMA Non-Interactive Provider → RTDS)
+    mode: ${LSEG_EMA_MODE:http-proxy}
+    # When false, the active publisher skips outbound (HTTP or EMA submit).
+    outbound-publish-enabled: ${LSEG_EMA_OUTBOUND_PUBLISH_ENABLED:false}
+    # Non-prod only: when restrict-to-allowlist is true and profile is not "prod", only allowed-baskets reach LSEG (Solace ingest unchanged).
+    non-prod-publish:
+      restrict-to-allowlist: ${LSEG_EMA_NON_PROD_RESTRICT_ALLOWLIST:false}
+      allowed-baskets-csv: ${LSEG_EMA_NON_PROD_ALLOWED_BASKETS:}
+      # When set (non-blank), non-prod LSEG publish only if basketName ends with this suffix (allowlist CSV ignored).
+      allowed-basket-name-suffix: ${LSEG_EMA_NON_PROD_ALLOWED_BASKET_NAME_SUFFIX:}
+    # OmmConsumer for chain read (LsegChainReader). Requires dispatch thread + RTDS credentials.
+    # When enabled: metrics lseg.chain.read / lseg.chain.pages; health component emaConsumer (dispatch-up only).
+    consumer:
+      enabled: ${LSEG_EMA_CONSUMER_ENABLED:false}
+      chain-read-timeout: 30s
+      service-name: ELEKTRON_DD
+      # config-path: ...
+      # host: ...
+      # username: ...
+      # password: ...
+  messaging:
+    # Solace basket queue payload: json (default) | protobuf (BytesMessage) | auto (uses JMS property LsegPayloadFormat).
+    basket-payload-format: ${LSEG_BASKET_PAYLOAD_FORMAT:json}
+    auto-fallback: ${LSEG_BASKET_PAYLOAD_AUTO_FALLBACK:json}
+  persistence:
+    # When false, workflow transitions are not written to workflow_status (use with read-mode=cache for a consistent UI).
+    workflow-status-write-enabled: ${LSEG_WORKFLOW_STATUS_WRITE_ENABLED:true}
+  workflow:
+    status:
+      # db: GET /api/v1/workflow-status reads SQL. cache: in-memory snapshot (warm on startup + topic + local writes).
+      read-mode: ${LSEG_WORKFLOW_STATUS_READ_MODE:db}
+      broadcast-enabled: ${LSEG_WORKFLOW_STATUS_BROADCAST_ENABLED:false}
+      topic: ${LSEG_WORKFLOW_STATUS_TOPIC:lseg/workflow/status/v1}
+      event-source: ${LSEG_WORKFLOW_STATUS_EVENT_SOURCE:lseg-publisher-service}
+  performance:
+    metrics:
+      publish-latency-histogram: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.lseg.publisher: INFO

@@ -1,0 +1,16 @@
+# Profile: sqlserver — use with: spring.profiles.active=sqlserver (plus your env-specific profile).
+spring:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-sqlserver.sql
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=lseg_publisher;encrypt=true;trustServerCertificate=true
+    username: sa
+    password: ${SQLSERVER_PASSWORD:ChangeMe123!}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+# Optional explicit vendor (normally inferred from jdbc:sqlserver: URL)
+lseg:
+  persistence:
+    vendor: sqlserver
